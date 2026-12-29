@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bazaar Drift</title>
+<meta name="claude:search" content="Bazaar Drift is a 3D auto-rickshaw driving game set in a rainy night bazaar with a clock tower. You pick up passengers, drop them at named stops before the level timer ends, and earn a metered fare plus drift tips. Fares go into a saved wallet you spend on upgrades and paint. Arrow keys and space, or touch buttons on a phone. A tuk-tuk crazy-taxi style arcade game made with Three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="lib/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="meter" hidden aria-label="Fare meter">
+  <div><span>Fare ₹</span><svg id="mFare"></svg></div>
+  <div><span>Seconds</span><svg id="mTime"></svg></div>
+  <div><span>km/h</span><svg id="mSpeed"></svg></div>
+</div>
+<div id="tools">
+  <button id="menu" title="Garage, wallet, save and settings (P)">Wallet ₹0</button>
+  <button id="restart" title="Restart this level (R)" hidden>Restart</button>
+</div>
+<div id="job" hidden role="status"></div>
+<canvas id="map" width="236" height="236" hidden aria-label="Map with your route"></canvas>
+<div id="slide" aria-live="off"></div>
+<div id="toast" role="status"></div>
+<div id="touch" aria-label="Driving controls">
+  <div><button id="tLeft" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 3v18L4 12z"/></svg></button>
+  <button id="tRight" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8 3v18l12-9z"/></svg></button></div>
+  <div><button id="tBack">Back</button><button id="tDrift">Drift</button><button id="tGo">Go</button></div>
+</div>
+<div id="panel">
+  <h1 id="pTitle">Bazaar Drift</h1>
+  <p id="pText">Pick up passengers, drop them before the clock runs out, and bank the fare. Drift on the way for tips.</p>
+  <div id="levels"><button id="lvPrev" aria-label="Previous level">‹</button><div id="lvName"></div><button id="lvNext" aria-label="Next level">›</button></div>
+  <div class="row"><button id="go" disabled>Setting up the bazaar</button><button id="garage" class="alt">Garage and wallet</button></div>
+  <p class="keys" id="pKeys"></p>
+</div>
+<div id="sheet" hidden role="dialog" aria-label="Garage and wallet"><div>
+  <header><h2 id="cash">₹0</h2><button id="close">Close</button></header>
+  <p id="sheetText"></p>
+  <h3>Garage</h3><div id="shop"></div>
+  <h3>Paint</h3><div id="paints"></div>
+  <h3>Settings</h3><div class="row"><button id="fx" title="Choose effects quality">Effects: auto</button><button id="sound" title="Sound on or off (M)">Sound on</button></div>
+  <h3>Play on another device</h3>
+  <p>Your wallet saves by itself in this browser. To carry it elsewhere, copy your save code here and load it there.</p>
+  <div class="row"><input id="code" aria-label="Save code" placeholder="Paste a save code" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="copy">Copy my code</button><button id="load">Load code</button></div>
+  <p id="codeMsg" role="status" style="margin-top:10px"></p>
+</div></div>
+
+<script src="js/boot.js"></script>
+</body>
+</html>
