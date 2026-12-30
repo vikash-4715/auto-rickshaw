@@ -50,11 +50,13 @@ function update(dt){G.uTime.value+=dt;const I=game.on&&!(game.hold>0)?input():{s
   {const m=(G.uTime.value*17)%520-120;metro.position.x=m;for(const c of metro.children){const x=m+c.position.x;c.visible=x>-14&&x<254}}
   if((clockT-=dt)<0){clockT=1;setClock()}
   ledF(meterFare()+game.tip);ledT(Math.ceil(game.time));ledS(car.speed*3.6);sfx.tick()}
-let last=0;function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(raw<=0)return;const dt=min(raw,.05);if(!game.paused)update(dt);render(dt);guard(raw)}
+let last=0;function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(raw<=0)return;const dt=min(raw,.05);if(!game.paused&&!host.paused&&!document.hidden)update(dt);render(dt);guard(raw)}
 
-setAreas(save.level);store();dress();resize();resetCrates();
-window.bazaar={car,game,fx,sdf,setAreas,plan,nav,PLACES,stop,encode,decode,get save(){return save},key,btn,update,render,renderer,setFx,scene,camera,frame(n=1,dt=1/60){for(let i=0;i<n;i++)update(dt);render(dt)}}; // handy for testing from the console
+BOOT.late=()=>{if(synced)return;const got=readSave();save=joinSave(got,save);synced=true;store();dress();sfx.on=!save.mute;music.on=!save.quiet;$('sound').textContent=sfx.on?'All sound on':'All sound off';sfx.apply();resize();if(!game.on&&!$('go').disabled){game.level=save.last;showLevel()}};if(BOOT.loaded)BOOT.late();
+setAreas(save.last);store();dress();resize();resetCrates();
+window.bazaar={car,game,fx,sdf,setAreas,plan,nav,PLACES,stop,encode,decode,get save(){return save},key,btn,pad,view,music,update,render,renderer,setFx,scene,camera,frame(n=1,dt=1/60){for(let i=0;i<n;i++)update(dt);render(dt)}}; // handy for testing from the console
 (async()=>{ // warm up the shaders, then hand over to the player
   update(1/60);await renderer.compileAsync(scene,camera);render(1/60);
-  $('go').disabled=false;game.level=save.level;showLevel();requestAnimationFrame(t=>{last=t;loop(t+.01)});
+  $('go').disabled=false;game.level=save.last;showLevel();requestAnimationFrame(t=>{last=t;loop(t+.01)});
+  host.try(()=>bridge.setGameLoadingProgress(100));requestAnimationFrame(()=>host.say('game_ready')); // the first playable frame is on screen
 })();

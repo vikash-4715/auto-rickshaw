@@ -5,7 +5,7 @@ const {mergeGeometries,RoundedBoxGeometry}=THREE;
 
 /* ───────────────────────── basics ───────────────────────── */
 const $=id=>document.getElementById(id);
-const PHONE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
+const PHONE=host.touch;
 const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const {sin,cos,abs,min,max,PI,sqrt,exp,floor,hypot,atan2,sign,pow,round}=Math;
 const clamp=(x,a=0,b=1)=>min(b,max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
@@ -13,7 +13,7 @@ let seed=7;const rnd=(a=1,b)=>{seed=(seed*16807)%2147483647;const r=(seed-1)/214
 const pick=a=>a[floor(rnd(a.length))];
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h);
 document.body.classList.toggle('touch',PHONE);
-$('pKeys').textContent=PHONE?'Hold Go to drive ahead and Back to reverse. Let go and the auto brakes. Hold Drift while moving to slide.':'Up goes ahead, Down reverses, let go to brake. Left and Right steer, Space drifts, R restarts, P opens the wallet, H sounds the horn.';
+$('pKeys').textContent=PHONE?'Use the round pad: up to go, down to go back, left and right to steer. Let go to brake. Hold Drift in a corner to slide and earn tips.':'Up goes ahead, Down reverses, let go to brake. Left and Right steer, Space drifts for tips, R restarts, P opens the wallet, H sounds the horn, B turns music on or off.';
 
 /* World plan (metres). The Old Bazaar is a round plaza of radius 36 with the tower in the middle, four streets
    18 wide, and a square ring road between 84 and 102. Other areas are rectangles of road with solid blocks inside.

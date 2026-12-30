@@ -65,7 +65,11 @@ const finalM=fsMat({...VP,tScene:{value:null},tBloom:{value:null},tVol:{value:nu
     vec2 q=vUv-.5;c*=1.-dot(q,q)*.75;c=aces(c*1.18);c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.1);
     c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c+(ign(gl_FragCoord.xy)-.5)/200.,1.);}`);
 const fx={on:true,mode:'auto',dropped:false};
-function resize(){const w=innerWidth||1,h=innerHeight||1,d=min(devicePixelRatio||1,PHONE?1.5:1.75)*resScale;renderer.setPixelRatio(1);W=max(2,round(w*d));H=max(2,round(h*d));renderer.setSize(W,H,false);
+/* The page can be turned a quarter on phones, so landscape works even when the phone's own rotation is locked. */
+const view={w:1,h:1,turned:false};
+function fitView(){const w=innerWidth||1,h=innerHeight||1,t=PHONE&&typeof save!=='undefined'&&!!save.view&&(save.view==='landscape')!==(w>h),b=document.body,s=b.style;view.turned=t;view.w=t?h:w;view.h=t?w:h;
+  s.width=t?h+'px':'';s.height=t?w+'px':'';s.transform=t?`translateX(${w}px) rotate(90deg)`:'';b.classList.toggle('turned',t);b.classList.toggle('narrow',view.w<=620);b.classList.toggle('tall',view.h>=view.w);b.classList.toggle('short',view.h<=460);s.setProperty('--vw',view.w/100+'px');s.setProperty('--vh',view.h/100+'px')}
+function resize(){fitView();const w=view.w,h=view.h,d=min(devicePixelRatio||1,PHONE?1.5:1.75)*resScale;renderer.setPixelRatio(1);W=max(2,round(w*d));H=max(2,round(h*d));renderer.setSize(W,H,false);
   [rtScene,rtMask,rtVol,rtMir,...bloomD,...bloomU].forEach(r=>{r?.depthTexture?.dispose();r?.dispose()});
   rtScene=RT(W,H,{depthBuffer:true,samples:PHONE?2:4,depthTexture:new THREE.DepthTexture(W,H,THREE.UnsignedIntType)});
   rtMask=new THREE.WebGLRenderTarget(W>>1||1,H>>1||1,{depthBuffer:false});rtVol=RT(W>>1||1,H>>1||1);

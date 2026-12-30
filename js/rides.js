@@ -7,15 +7,19 @@ const game={on:false,over:false,paused:false,level:1,jobs:[],j:0,aboard:false,ti
 const inr=v=>'₹'+round(v).toLocaleString('en-IN');
 
 /* ───────────────────────── wallet and save ─────────────────────────
-   Everything earned lives in one small record in this browser. The save code is the same record as text. */
+   Everything earned lives in one small record, kept by the platform. The save code is the same record as text. */
 const UPG=[{id:'engine',name:'Tuned engine',text:'Quicker pick-up and a higher top speed.',cost:[300,800,1800]},{id:'tyres',name:'Grippy tyres',text:'Turns harder and straightens sooner after a slide.',cost:[250,700,1500]},{id:'seat',name:'Cushioned seat',text:'Happy passengers tip more: 25% extra for each step.',cost:[200,600,1400]}];
 const PAINT=[{name:'Delhi green',cost:0,a:[.012,.27,.115],b:[1,.62,.03],hood:'#ffc526',plate:['DL 1R 2047','#f0b90c','#111111']},{name:'Mumbai black',cost:400,a:[.012,.012,.015],b:[1,.62,.03],hood:'#ffc526',plate:['MH 01 R 1857','#0c0c0e','#ffc93c']},{name:'Jaipur pink',cost:600,a:[.55,.02,.17],b:[1,.72,.55],hood:'#ff86a8',plate:['RJ 14 R 1727','#fff4f6','#a3103f']},{name:'Jodhpur blue',cost:800,a:[.01,.07,.42],b:[.75,.85,.95],hood:'#2f86dc',plate:['RJ 19 R 1459','#f2f7ff','#123f9c']}];
 const KEY='bazaar-drift-save',int=(v,a,b)=>clamp(floor(+v)||0,a,b);
 function clean(o){o=o&&typeof o==='object'?o:{};const st={};for(const k in o.stars||{}){const n=int(k,0,999);if(n)st[n]=int(o.stars[k],1,3)}
   const own=[...new Set([0,...(Array.isArray(o.own)?o.own:[]).map(v=>int(v,0,PAINT.length-1))])];
-  return{v:1,cash:int(o.cash,0,9999999),level:max(1,int(o.level,1,999)),rides:int(o.rides,0,1e6),stars:st,up:Object.fromEntries(UPG.map(u=>[u.id,int(o.up?.[u.id],0,3)])),own,paint:own.includes(+o.paint)?+o.paint:0}}
-let save;try{const t=localStorage.getItem(KEY);save=clean(t?JSON.parse(t):{cash:min(500,+localStorage.getItem('bazaar-drift-best')||0)})}catch{save=clean({})}
-let kept=true;function store(){try{localStorage.setItem(KEY,JSON.stringify(save));kept=true}catch{kept=false}$('menu').textContent='Wallet '+inr(save.cash)}
+  return{v:1,cash:int(o.cash,0,9999999),level:max(1,int(o.level,1,999)),rides:int(o.rides,0,1e6),stars:st,up:Object.fromEntries(UPG.map(u=>[u.id,int(o.up?.[u.id],0,3)])),own,mute:!!o.mute,quiet:!!o.quiet,view:['portrait','landscape'].includes(o.view)?o.view:'',last:o.last?int(o.last,1,max(1,int(o.level,1,999))):max(1,int(o.level,1,999)),paint:own.includes(+o.paint)?+o.paint:0}}
+const readSave=()=>{let o=BOOT.save;if(typeof o==='string')try{o=JSON.parse(o)}catch{o=null}return clean(o)};
+let save=readSave(),synced=BOOT.loaded,again; // synced: the stored save has been read, so it is safe to write over it
+let kept=host.live;// the stored save arrived after play began: add what was earned meanwhile to it, so nothing is lost
+function joinSave(o,n){const st={...o.stars};for(const k in n.stars)st[k]=max(st[k]||0,n.stars[k]);const up={};for(const u of UPG)up[u.id]=max(o.up[u.id],n.up[u.id]);
+  return clean({...o,cash:o.cash+n.cash,rides:o.rides+n.rides,level:max(o.level,n.level),last:n.level>o.level?n.last:o.last,stars:st,up,own:[...o.own,...n.own]})}
+function store(){clearTimeout(again);if(synced)host.store(KEY,JSON.stringify(save)).then(()=>{kept=true},()=>{kept=false;again=setTimeout(store,5000)});else kept=false;$('menu').textContent='Wallet '+inr(save.cash)}
 const sum=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
 const encode=()=>{const t=btoa(JSON.stringify(save));return'BD1-'+t+'-'+sum(t)};
 const decode=c=>{const m=/^BD1-([A-Za-z0-9+/=]+)-([a-z0-9]+)$/.exec(c.replace(/\s/g,''));if(!m||sum(m[1])!==m[2])return null;try{return clean(JSON.parse(atob(m[1])))}catch{return null}};
@@ -23,10 +27,10 @@ function dress(){const p=PAINT[save.paint];paintU.uPA.value.set(...p.a);paintU.u
 
 /* ───────────────────────── stops, shortest roads and levels ───────────────────────── */
 const PLACES=[['Ghanta Ghar',0,-13],['Chai Adda',22,22],['Mithai Gali',-22,22],['Kapda Bazaar',22,-22],['Radio House',-22,-22],['Cinema Chowk',62,5.5],['Paan Corner',-62,-5.5],['Lassi Corner',5.5,62],['Sabzi Mandi',-5.5,-56],['Railway Station',97,97],['Purana Qila',-97,97],['Bus Adda',97,-97],['Hawa Mahal',-97,-97],['Kulfi Point',97,40],['Phool Bazaar',-97,-40],
-  ['Mandir Marg',45,97],['Gol Market',-45,97],['Post Office',45,-97],['Sabun Gali',-45,-97],['Kitab Ghar',97,-45],['Chandni Baug',-97,45],['Stadium Gate',97,18],['Lake View',-97,0],['Mela Ground',18,97],['Truck Stand',0,-97],
+  ['Mill Road',45,97],['Gol Market',-45,97],['Post Office',45,-97],['Sabun Gali',-45,-97],['Kitab Ghar',97,-45],['Chandni Baug',-97,45],['Stadium Gate',97,18],['Lake View',-97,0],['Mela Ground',18,97],['Truck Stand',0,-97],
   ['City Hospital',76,-5.5],['Sharma Dhaba',-76,5.5],['Masala Gali',-5.5,76],['Bartan Bazaar',5.5,-46],['Tower Garden',0,13],
   // Bridge Road and Gulmohar Colony, from level 4
-  ['Toll Naka',135,5.5,4],['Gulmohar Gate',174,24,4],['Colony School',174,-38,4],['Shivaji Park',244,-28,4],['Mandir Chowk',244,30,4],['Water Tank',306,-34,4],['A Block',306,30,4],['Milk Booth',206,66,4],['Nursery Road',280,66,4],['Community Hall',270,-66,4],['Dispensary',206,-66,4],['Tailor Street',268,-4,4],
+  ['Toll Naka',135,5.5,4],['Gulmohar Gate',174,24,4],['Colony School',174,-38,4],['Shivaji Park',244,-28,4],['Bandstand',244,30,4],['Water Tank',306,-34,4],['A Block',306,30,4],['Milk Booth',206,66,4],['Nursery Road',280,66,4],['Community Hall',270,-66,4],['Dispensary',206,-66,4],['Tailor Street',268,-4,4],
   // Station Road and New City, from level 7
   ['Station Road',-5.5,150,7],['IT Park',40,204,7],['Metro Station',110,204,7],['Mall Road',195,204,7],['Airport Gate',246,240,7],['Tech Tower',246,320,7],['Grand Hotel',200,356,7],['Food Court',115,356,7],['Film City',40,356,7],['Press Colony',-6,315,7],['High Court',-6,245,7],['City Gate',84,244,7],['Bank Street',120,284,7],['Stock Exchange',200,276,7],['University',75.5,315,7],['Book Fair',164.5,315,7],['Sky Plaza',156,240,7],
   // Canal Road, from level 10
@@ -58,16 +62,16 @@ function plan(n){ // the same level number always gives the same rides
   for(let i=0;i<rides;i++){const a=choose(at,18,min(far*.7,150)),b=choose(a.p,55,far);let k=floor(R()*3);if(k===lastK)k=(k+1)%3;lastK=k;jobs.push({from:a.p,to:b.p,m:round(b.d),name:NAMES[floor(R()*NAMES.length)],kind:k});total+=a.d+b.d;at=b.p}
   openLevel=keep;const L={jobs,start,time:Math.ceil((total/min(14,7.6+n*.4)+rides*7+6)/5)*5};plans.set(n,L);return L}
 function setAreas(n){openLevel=n;for(const g of gates)g.visible=g.lv>n;drawBase()}
-const key={},btn={};
+const key={},btn={},pad={x:0,gas:false,back:false,side:false};
 // The auto never drives itself: with neither Go nor Back held it brakes and stays parked.
-// On phones Drift keeps the power on, but only once the auto is already rolling, so one thumb can hold a slide.
-const input=()=>({steer:(key.ArrowRight||key.KeyD||btn.tRight?1:0)-(key.ArrowLeft||key.KeyA||btn.tLeft?1:0),
-  gas:key.ArrowUp||key.KeyW||btn.tGo||(btn.tDrift&&!btn.tBack&&car.vf>3.5)?1:0,back:key.ArrowDown||key.KeyS||btn.tBack?1:0,drift:!!(key.Space||btn.tDrift)});
+// On phones Drift, or the pad held straight left or right, keeps the power on, but only once the auto is already rolling.
+const input=()=>({steer:clamp((key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0)+pad.x,-1,1),
+  gas:key.ArrowUp||key.KeyW||pad.gas||((btn.tDrift||pad.side)&&!pad.back&&car.vf>3.5)?1:0,back:key.ArrowDown||key.KeyS||pad.back?1:0,drift:!!(key.Space||btn.tDrift)});
 const job=()=>game.jobs[game.j],stop=()=>game.aboard?job().to:job().from;
 function place(set,k,p){guests[set].forEach((g,i)=>{g.visible=i===k&&!!p;if(g.visible){g.setMatrixAt(0,mtx(p.px,.2,p.pz,p.yaw,1.05));g.instanceMatrix.needsUpdate=true}})}
-function reset(level=game.level){setAreas(level);const L=plan(level);Object.assign(car,{x:L.start.x,z:L.start.z,h:L.start.h,vx:0,vz:0,w:0,grip:7,speed:0,slip:0,steer:0,roll:0,lift:0,pitch:0,lean:0,shake:0});
+function reset(level=game.level){if(save.last!==level){save.last=level;store()}setAreas(level);const L=plan(level);Object.assign(car,{x:L.start.x,z:L.start.z,h:L.start.h,vx:0,vz:0,w:0,grip:7,speed:0,slip:0,steer:0,roll:0,lift:0,pitch:0,lean:0,shake:0});
   Object.assign(game,{on:true,over:false,paused:false,level,jobs:L.jobs,j:0,aboard:false,time:L.time,total:L.time,extra:0,tip:0,earned:0,trip:0,hold:0,pend:0,dt:0,gap:0,mult:1});
-  resetCrates();smoke.life.fill(0);skA.fill(0);skG.attributes.aA.needsUpdate=true;skL[0]=skL[1]=null;$('slide').className='';$('panel').hidden=$('sheet').hidden=true;document.body.classList.add('riding');for(const id of['meter','restart','job','map'])$(id).hidden=false;
+  host.say('level_started',{world:'bazaar',level:String(level)});resetCrates();smoke.life.fill(0);skA.fill(0);skG.attributes.aA.needsUpdate=true;skL[0]=skL[1]=null;$('slide').className='';$('panel').hidden=$('sheet').hidden=true;document.body.classList.add('riding');for(const id of['meter','restart','job','map'])$(id).hidden=false;
   rider.visible=false;place(1,-1);place(0,job().kind,job().from);aim();document.activeElement?.blur?.();snap=true;if(OPENS[level]){slideMsg(OPENS[level],'is open now');game.msg=2.6}}
 let aimT=0;function aim(){const n=nav(car,stop());game.route=n.path;game.left=n.d;aimT=.2;const J=job(),el=$('job');el.className=game.aboard?'drop':'';el.textContent=game.aboard?'Drop '+J.name+' at ':'Pick up '+J.name+' at ';const b=document.createElement('b'),s=document.createElement('small');b.textContent=stop().name;s.textContent=(game.near?'Stop inside the ring':round(n.d)+' m by road')+' · ride '+(game.j+1)+' of '+game.jobs.length;el.append(b,s);drawMap()}
 const meterFare=()=>game.aboard?BASE+PER_M*min(game.trip,job().m):0;
@@ -78,11 +82,11 @@ function arrive(){bank();const J=job();if(!game.aboard){game.aboard=true;game.tr
     if(++game.j>=game.jobs.length){game.j--;finish(true);return}place(0,job().kind,job().from)}
   aim()}
 function stars(n){return'★'.repeat(n)+'☆'.repeat(3-n)}
-function finish(won){game.on=false;game.over=true;game.pend=game.hold=0;$('slide').className='';for(const id of['job','map'])$(id).hidden=true;document.body.classList.remove('riding');place(0,-1);rider.visible=false;const n=game.level;
-  if(won){const left=floor(game.time),bonus=left*2,st=left>=game.total*.3?3:left>=game.total*.14?2:1;save.cash+=bonus;save.stars[n]=max(st,save.stars[n]||0);save.level=max(save.level,n+1);store();
+function finish(won){game.on=false;game.over=true;game.pend=game.hold=0;host.say(won?'level_completed':'level_failed',{world:'bazaar',level:String(game.level)});$('slide').className='';for(const id of['job','map'])$(id).hidden=true;document.body.classList.remove('riding');place(0,-1);rider.visible=false;const n=game.level;
+  if(won){const left=floor(game.time),bonus=left*2,st=left>=game.total*.3?3:left>=game.total*.14?2:1;save.cash+=bonus;save.stars[n]=max(st,save.stars[n]||0);save.level=max(save.level,n+1);save.last=n+1;store();
     $('pTitle').textContent='Level '+n+' clear';$('pText').textContent=stars(st)+'  Fares '+inr(game.earned)+' and '+inr(bonus)+' for '+left+' seconds left. Wallet: '+inr(save.cash)+'.'+(OPENS[n+1]?' New area open: '+OPENS[n+1]+'!':'');game.level=n+1}
   else{$('pTitle').textContent='Time up';$('pText').textContent='You finished '+game.j+' of '+game.jobs.length+' rides. '+(game.earned?inr(game.earned)+' in fares is safe in your wallet.':'Fares are paid at each drop.')+' Follow the arrow, and stop inside the ring.'}
-  $('pKeys').textContent='';$('panel').hidden=false;showLevel(won?'Start level '+(n+1):'Try again')}
+  $('pKeys').textContent='';$('panel').hidden=false;showLevel(won?'Start level '+(n+1):'Try again');if(!won)failBreak()}
 function showLevel(label){const n=game.level,L=plan(n);$('lvName').textContent='Level '+n+(save.stars[n]?'  '+stars(save.stars[n]):'');const s=document.createElement('small');const nx=UNLOCK.find(l=>l>n);s.textContent=L.jobs.length+' rides in '+L.time+' seconds'+(OPENS[n]?'. New: '+OPENS[n]:nx?'. '+OPENS[nx]+' opens at level '+nx:'');if(!game.on)setAreas(n);$('lvName').append(s);$('lvPrev').disabled=n<=1;$('lvNext').disabled=n>=save.level;$('go').textContent=label||'Start level '+n}
 const rupee=v=>'₹'+v.toFixed(v<100?1:0);
 function slideMsg(a,b,cls=''){$('slide').innerHTML='';$('slide').append(a);if(b){const s=document.createElement('small');s.textContent=b;$('slide').append(s)}$('slide').className='show '+cls}
@@ -109,6 +113,6 @@ function score(dt){const a=abs(car.slip),ok=a>.2&&a<1.9&&car.speed>5.5&&car.vf>0
   if(ok){game.dt+=dt;game.gap=0;game.mult=min(5,1+floor(game.dt/1.3));game.pend+=min(a,1)*car.speed*dt*.62*game.mult;if(game.pend>8){slideMsg(rupee(min(80,game.pend*.12)*(1+.25*save.up.seat))+' tip',game.mult>1?game.mult+' times rate':'');game.msg=.4}}
   else if(game.pend||game.dt){game.gap+=dt;if(game.gap>.55)bank()}}
 function stepCrates(dt){crates.forEach((c,i)=>{const dx=c.p.x-car.x,dz=c.p.z-car.z,fX=sin(car.h),fZ=cos(car.h),lz=dx*fX+dz*fZ,lx=dx*fZ-dz*fX;
-    if(c.p.y<1.6&&abs(lz)<1.85&&abs(lx)<1.05&&car.speed>1){const k=.9+Math.random()*.5;c.v.set(car.vx*k+fZ*lx*3,2.5+car.speed*.22*Math.random()+1,car.vz*k-fX*lx*3);c.w.set(Math.random()*12-6,Math.random()*8-4,Math.random()*12-6);c.live=true;c.p.x+=c.v.x*dt*2;c.p.z+=c.v.z*dt*2;if(!c.hit){c.hit=true;if(game.on)game.tip+=1;sfx.thud(4)}}
+    if(c.p.y<1.6&&abs(lz)<1.85&&abs(lx)<1.05&&car.speed>1){const k=.9+Math.random()*.5;c.v.set(car.vx*k+fZ*lx*3,2.5+car.speed*.22*Math.random()+1,car.vz*k-fX*lx*3);c.w.set(Math.random()*12-6,Math.random()*8-4,Math.random()*12-6);c.live=true;c.p.x+=c.v.x*dt*2;c.p.z+=c.v.z*dt*2;if(!c.hit){c.hit=true;if(game.on)game.tip+=1;sfx.crate()}}
     if(!c.live)return;c.v.y-=15*dt;c.p.addScaledVector(c.v,dt);c.r.x+=c.w.x*dt;c.r.y+=c.w.y*dt;c.r.z+=c.w.z*dt;const d=sdf(c.p.x,c.p.z);if(d<-1.2){c.v.x*=-.4;c.v.z*=-.4;c.p.x+=c.v.x*dt*3;c.p.z+=c.v.z*dt*3}
     if(c.p.y<.29){c.p.y=.29;c.v.y*=-.35;c.v.x*=.7;c.v.z*=.7;c.w.multiplyScalar(.6);if(c.v.lengthSq()<.12){c.live=false;c.r.x=round(c.r.x/(PI/2))*PI/2;c.r.z=round(c.r.z/(PI/2))*PI/2}}drawCrate(i)})}

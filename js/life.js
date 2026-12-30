@@ -111,11 +111,13 @@ const hands=[];
 let metro;
 {const lit=(key,c,y0)=>std(key,{map:stone,normalMap:stoneN,color:c,roughness:.7},{light:`{float y=vW.y;irradiance+=vec3(1.,.6,.3)*(1.5*exp(-max(y-1.,0.)/5.)+step(${y0}.,y)*1.6*exp(-(y-${y0}.)/6.))*2.3;}`});
   const solid=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)},gold=std('plain',{color:0xe0a53a,metalness:1,roughness:.25});
-  // colony temple in the park
-  const X=271,Z=31,a=[],k=[],spire=(x,z,y,s)=>{a.push(T(Lathe([[2.9,0],[2.95,1],[2.75,3],[2.3,5.5],[1.65,7.8],[.9,9.6],[.5,10.2],[.95,10.5],[.95,11],[.4,11.4],[0,11.5]].map(p=>[p[0]*s,p[1]*s]),20),x,y,z));for(let i=0;i<8;i++)a.push(Tube([[2.95,0],[2.85,3],[2.35,5.5],[1.7,7.8],[.9,9.7]].map(p=>[x+cos(i*PI/4)*p[0]*s,y+p[1]*s,z+sin(i*PI/4)*p[0]*s]),.22*s,14,6));k.push(T(Lathe([[0,0],[.3,.15],[.32,.4],[.12,.6],[.2,.75],[.05,.95],[0,1.4]].map(p=>[p[0]*s,p[1]*s]),14),x,y+11.4*s,z))};
-  a.push(T(Box(20,.5,20),X,.45,Z),T(Box(17,.5,17),X,.95,Z),T(Box(7.4,5.6,7.4),X,4,Z+2.5),T(Box(8.4,.5,8.4),X,7,Z+2.5),T(Box(8.4,.6,7),X,5.4,Z-4.6),T(Box(3.4,.3,2.2),X,.7,Z-9.6));for(const x of[-3.6,-1.3,1.3,3.6])for(const z of[-7.4,-4.4])a.push(T(Cyl(.26,.32,4,14),X+x,3.2,Z+z),T(Box(.8,.3,.8),X+x,5,Z+z));
-  spire(X,Z+2.5,7.2,1);for(const x of[-1,1])for(const z of[-1,1])spire(X+x*3.1,Z+2.5+z*3.1,7.2,.34);solid(join(a),lit('mandir',0xf3e2cf,7));solid(join(k),gold);
-  solid(join([T(Box(1.9,.9,.04),X+1,20.4,Z+2.5),T(Cyl(.04,.04,2.6,6),X,19.8,Z+2.5)]),std('plain',{color:0xff6a10,roughness:.8}));for(const[x,z,q]of[[X,Z-7,13],[X-8,Z+3,10],[X+8,Z+3,10]])glow(x,z,q,'#ffb060',.7);
+  // bandstand in the colony park: eight columns, a tiled roof and a round pool in front
+  const X=271,Z=34,a=[],k=[],tile=[];
+  a.push(T(Cyl(8.4,8.8,.5,8),X,.45,Z,0,PI/8),T(Cyl(7.4,7.8,.5,8),X,.95,Z,0,PI/8),T(Cyl(7.3,7.3,.55,8),X,6.1,Z,0,PI/8));
+  for(let i=0;i<8;i++){const t=i*PI/4+PI/8,x=X+cos(t)*6.3,z=Z+sin(t)*6.3;a.push(T(Cyl(.26,.32,4.6,16),x,3.5,z),T(Box(.85,.3,.85),x,5.7,z,0,-t),T(Box(.8,.4,.8),x,1.4,z,0,-t));if(i!==5)a.push(T(Box(4.5,.12,.16),X+cos(t+PI/8)*5.85,2.2,Z+sin(t+PI/8)*5.85,0,-(t+PI/8)+PI/2))}
+  tile.push(T(Lathe([[8.3,0],[7.9,.35],[5.6,1.5],[3.2,2.9],[2.4,3.1]],8),X,6.3,Z,0,PI/8),T(Lathe([[3,0],[2.8,.3],[1.2,1.3],[0,2.1]],8),X,10.3,Z,0,PI/8));a.push(T(Cyl(2.2,2.2,1.1,8),X,9.8,Z,0,PI/8));k.push(T(Ball(.28,14,10),X,12.6,Z));
+  a.push(T(new THREE.TorusGeometry(3.4,.35,10,40),X,.45,Z-14.5,PI/2),T(Cyl(.5,.8,1.6,14),X,1,Z-14.5),T(Lathe([[0,0],[1.2,.35],[1.4,.6],[1.2,.62],[0,.4]],24),X,1.6,Z-14.5));solid(T(Cyl(3.3,3.3,.1,40),X,.42,Z-14.5),std('plain',{color:0x0c2430,roughness:.05,metalness:.4,envMapIntensity:2}));
+  solid(join(a),lit('pavilion',0xf3e2cf,6));solid(join(k),gold);solid(join(tile),std('tiles',{map:stone,normalMap:stoneN,color:0xc2452c,roughness:.6}));for(const[x,z,q]of[[X,Z,12],[X-7,Z-7,9],[X+7,Z-7,9]])glow(x,z,q,'#ffb060',.7);
   // city gate
   const s=new THREE.Shape();s.moveTo(-11,0);s.lineTo(11,0);s.lineTo(11,21);s.lineTo(-11,21);const h=new THREE.Path();h.moveTo(-4.6,.01);h.lineTo(-4.6,10.5);h.absarc(0,10.5,4.6,PI,0,true);h.lineTo(4.6,.01);s.holes.push(h);const e=new THREE.ExtrudeGeometry(s,{depth:7,bevelEnabled:true,bevelSize:.15,bevelThickness:.15,bevelSegments:2,curveSegments:20});e.attributes.uv.array.forEach((v,i,q)=>q[i]=v/3);
   solid(join([T(e,120,.2,241),T(Box(23.6,1,9.4),120,.6,244.5),T(Box(23.4,.7,8.6),120,17.6,244.5),T(Box(24,.9,9.2),120,21.6,244.5),T(Box(19,1.4,7),120,22.8,244.5),T(Box(14,1.4,5.6),120,24.2,244.5),T(Lathe([[2.6,0],[2.4,.7],[1.6,1.3],[0,1.5]],28),120,24.9,244.5)]),lit('gate',0xf0cfa6,17));for(const x of[112,120,128])for(const z of[236,253])glow(x,z,11,'#ffb060',.6);

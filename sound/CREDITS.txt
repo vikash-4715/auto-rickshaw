@@ -1,0 +1,13 @@
+bazaar-music.mp3
+"Electronic Indian tabla tune" by obscure music, CC0 (public domain)
+https://opengameart.org/content/electronic-indian-tabla-tune
+Changed for this game: made quieter with less deep bass, short fades at the start and end, saved at 128 kbps.
+
+All sounds below are CC0 (public domain) recordings from freesound.org, cut, levelled and saved as mp3 for this game.
+engine.mp3  "3Wheeler Starts" by azdipu, https://freesound.org/s/339682/
+tyre.mp3    "Chrysler LHS tire squeal 04" by audible-edge, https://freesound.org/s/71739/
+horn.mp3    "Car horn beep beep two beeps honk honk" by AmishRob, https://freesound.org/s/423990/
+ding.mp3    "service bell ring" by AlaskaRobotics, https://freesound.org/s/221515/
+cash.mp3    "Cash Register Purchase" by Zott820, https://freesound.org/s/209578/
+thud.mp3, crate.mp3  "wooden-crate-impact" 2 and 1 by DeltaCode, https://freesound.org/s/667654/ and /667655/
+local.js holds copies of these mp3 files for playing by double-click.

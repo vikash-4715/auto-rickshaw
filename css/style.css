@@ -23,7 +23,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #tools button{height:44px;min-width:44px;padding:0 14px;border-radius:10px;box-shadow:0 6px 24px #0008}
 #tools button:not(#restart){background:#10261ee0;color:#fff}
 
-#job{position:fixed;top:calc(92px + var(--t));left:calc(12px + var(--l));max-width:min(360px,calc(100vw - 24px));padding:8px 13px;border-radius:9px;background:#10261ee6;font-size:17px;line-height:1.25;box-shadow:0 6px 24px #0008}
+#tools svg{width:22px;height:22px;fill:currentColor;vertical-align:middle}#tools span{margin-left:7px;vertical-align:middle}#music .no{display:none}#music.off .no{display:inline}#music.off{color:#ffb9a8!important}
+.narrow #tools span{display:none}
+
+#job{position:fixed;top:calc(92px + var(--t));left:calc(12px + var(--l));max-width:min(360px,calc(calc(100*var(--vw,1vw)) - 24px));padding:8px 13px;border-radius:9px;background:#10261ee6;font-size:17px;line-height:1.25;box-shadow:0 6px 24px #0008}
 #job b{color:var(--yellow)}#job.drop b{color:#ff9d5c}#job small{display:block;font-size:14px;color:#cfe0d8}
 #map{position:fixed;inset:auto auto auto calc(12px + var(--l));top:calc(158px + var(--t));width:118px;height:118px;border-radius:10px;box-shadow:0 6px 24px #0008}
 #levels{display:flex;align-items:center;gap:10px;margin:0 0 16px}#levels button{width:48px;height:48px;padding:0;font-size:24px}#levels div{min-width:210px;text-align:center;font-size:20px;font-weight:700;line-height:1.25}#levels small{display:block;font-size:15px;font-weight:500;color:#d5e2f5}
@@ -40,29 +43,51 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #slide small{display:block;margin-top:8px;font:700 18px/1 Mukta,sans-serif;color:#fff}
 #slide.show{opacity:1}#slide.lost{color:#ff6a55}
 #toast{position:fixed;left:50%;bottom:calc(22px + var(--b));transform:translateX(-50%);padding:8px 16px;border-radius:8px;background:#10261ee6;
-  opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
+  opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:calc(90*var(--vw,1vw))}
 #toast.show{opacity:1}
 
 #touch{position:fixed;inset:auto 0 0 0;padding:0 calc(16px + var(--r)) calc(20px + var(--b)) calc(16px + var(--l));display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
-.touch.riding #touch{display:flex}.touch #toast{bottom:calc(150px + var(--b))}
-#touch div{display:flex;gap:12px;align-items:flex-end}
-#touch button{pointer-events:auto;width:76px;height:76px;border-radius:50%;background:#10261eb0;color:#fff;border:2px solid #ffffff70;display:grid;place-items:center}
-#touch #tGo{width:98px;height:98px;background:#1fa463e6;border-color:#fff;font-size:22px}#touch #tDrift{width:84px;height:84px;background:#ffc21ce0;color:var(--ink);border-color:#fff;font-size:18px}
-#touch div:last-child{align-items:center}
-#touch button.down,#touch #tDrift.down,#touch #tGo.down{transform:scale(.93);background:#fff;color:var(--ink)}
-#touch svg{width:34px;height:34px;fill:currentColor}
+.touch.riding #touch{display:flex}.touch #toast{bottom:calc(196px + var(--b))}
+#touch>*{pointer-events:auto;touch-action:none;border-radius:50%}
+#pad{position:relative;width:158px;height:158px;background:#10261eb0;border:2px solid #ffffff70}
+#pad svg{position:absolute;inset:0;width:100%;height:100%;fill:#ffffffb0}#pad .on{fill:var(--yellow)}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:#1fa463;border:2px solid #fff;box-shadow:0 4px 14px #0008;pointer-events:none}
+#tDrift{width:92px;height:92px;margin-bottom:14px;background:#ffc21ce0;border:2px solid #fff;font-size:19px}
+#tDrift.down{transform:scale(.93);background:#fff}
 
 #panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
-  padding:24px calc(6vw + var(--r)) calc(7vh + var(--b)) calc(6vw + var(--l));background:linear-gradient(0deg,#050a18e6,#050a1800 62%)}
-#panel h1{margin:0;font:400 clamp(46px,9vw,92px)/.95 "Rozha One",serif;color:var(--yellow);text-shadow:0 3px 0 #7a2a00,0 10px 40px #000}
+  padding:24px calc(calc(6*var(--vw,1vw)) + var(--r)) calc(calc(7*var(--vh,1vh)) + var(--b)) calc(calc(6*var(--vw,1vw)) + var(--l));background:linear-gradient(0deg,#050a18e6,#050a1800 62%)}
+#panel h1{margin:0;font:400 clamp(46px,calc(9*var(--vw,1vw)),92px)/.95 "Rozha One",serif;color:var(--yellow);text-shadow:0 3px 0 #7a2a00,0 10px 40px #000}
 #panel p{margin:12px 0 18px;max-width:52ch;font-size:18px;text-shadow:0 1px 8px #000}
 #panel button{padding:17px 34px;border-radius:10px;font-size:21px}
 #panel button:disabled{background:#6d6a5a;cursor:default}
 #panel .keys{font-size:16px;margin:16px 0 0;color:#d5e2f5}
-@media(max-width:620px){
-  #touch div:last-child{display:grid;grid-template-columns:auto auto;gap:12px;justify-items:center}#touch #tBack{width:68px;height:68px}#touch #tGo{grid-column:2}
-  #meter{gap:3px;padding:5px}#meter div{padding:4px 7px 6px}#meter svg{height:22px}#meter div:not(:first-child) svg{height:17px;margin-top:5px}
-  #tools{top:calc(78px + var(--t));left:calc(12px + var(--l))}#tools button{padding:0 14px}#slide{font-size:36px}#job{top:calc(130px + var(--t))}#map{top:calc(196px + var(--t));width:100px;height:100px}#levels div{min-width:170px}
-}
-@media(orientation:portrait){#slide{top:65%;padding:0 16px}}
-@media(max-height:460px){#job{top:calc(84px + var(--t))}#map{top:calc(146px + var(--t));width:92px;height:92px}#levels{margin-bottom:8px}#levels button{height:44px}#panel{padding-bottom:16px}#panel button{padding:13px 24px}#touch button{width:64px;height:64px}#touch #tDrift{width:72px;height:72px}#touch #tGo{width:84px;height:84px}#panel h1{font-size:44px}#panel p{margin:6px 0 10px;font-size:16px}#panel .keys{margin-top:8px}}
+.narrow #meter{gap:3px;padding:5px}
+.narrow #meter div{padding:4px 7px 6px}
+.narrow #meter svg{height:22px}
+.narrow #meter div:not(:first-child) svg{height:17px;margin-top:5px}
+.narrow #tools{top:calc(78px + var(--t));left:calc(12px + var(--l))}
+.narrow #tools button{padding:0 14px}
+.narrow #slide{font-size:36px}
+.narrow #job{top:calc(130px + var(--t))}
+.narrow #map{top:calc(196px + var(--t));width:100px;height:100px}
+.narrow #levels div{min-width:170px}
+
+
+.tall #slide{top:65%;padding:0 16px}
+
+.short #job{top:calc(84px + var(--t))}
+.short #map{top:calc(68px + var(--t));left:auto;right:calc(12px + var(--r));width:92px;height:92px}
+.short #levels{margin-bottom:8px}
+.short #levels button{height:44px}
+.short #panel{padding-bottom:16px}
+.short #panel button{padding:13px 24px}
+.short #touch #pad{width:138px;height:138px}
+.short #panel h1{font-size:44px}
+.short #panel p{margin:6px 0 10px;font-size:16px}
+.short #panel .keys{margin-top:8px}
+
+
+/* the page turned a quarter on a phone: the notch moves to another side, and scrolling runs along the other axis */
+.turned{position:fixed;top:0;left:0;transform-origin:0 0;--t:env(safe-area-inset-right,0px);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--b:env(safe-area-inset-left,0px)}
+.turned #sheet,.turned #sheet button{touch-action:pan-x pan-y}
