@@ -13,7 +13,7 @@ const PAINT=[{name:'Delhi green',cost:0,a:[.012,.27,.115],b:[1,.62,.03],hood:'#f
 const KEY='bazaar-drift-save',int=(v,a,b)=>clamp(floor(+v)||0,a,b);
 function clean(o){o=o&&typeof o==='object'?o:{};const st={};for(const k in o.stars||{}){const n=int(k,0,999);if(n)st[n]=int(o.stars[k],1,3)}
   const own=[...new Set([0,...(Array.isArray(o.own)?o.own:[]).map(v=>int(v,0,PAINT.length-1))])];
-  return{v:1,cash:int(o.cash,0,9999999),level:max(1,int(o.level,1,999)),rides:int(o.rides,0,1e6),stars:st,up:Object.fromEntries(UPG.map(u=>[u.id,int(o.up?.[u.id],0,3)])),own,mute:!!o.mute,quiet:!!o.quiet,view:['portrait','landscape'].includes(o.view)?o.view:'',last:o.last?int(o.last,1,max(1,int(o.level,1,999))):max(1,int(o.level,1,999)),paint:own.includes(+o.paint)?+o.paint:0}}
+  return{v:1,cash:int(o.cash,0,9999999),level:max(1,int(o.level,1,999)),rides:int(o.rides,0,1e6),stars:st,up:Object.fromEntries(UPG.map(u=>[u.id,int(o.up?.[u.id],0,3)])),own,mute:!!o.mute,quiet:!!o.quiet,lefty:!!o.lefty,view:['portrait','landscape'].includes(o.view)?o.view:'',last:o.last?int(o.last,1,max(1,int(o.level,1,999))):max(1,int(o.level,1,999)),paint:own.includes(+o.paint)?+o.paint:0}}
 const readSave=()=>{let o=BOOT.save;if(typeof o==='string')try{o=JSON.parse(o)}catch{o=null}return clean(o)};
 let save=readSave(),synced=BOOT.loaded,again; // synced: the stored save has been read, so it is safe to write over it
 let kept=host.live;// the stored save arrived after play began: add what was earned meanwhile to it, so nothing is lost
@@ -62,11 +62,11 @@ function plan(n){ // the same level number always gives the same rides
   for(let i=0;i<rides;i++){const a=choose(at,18,min(far*.7,150)),b=choose(a.p,55,far);let k=floor(R()*3);if(k===lastK)k=(k+1)%3;lastK=k;jobs.push({from:a.p,to:b.p,m:round(b.d),name:NAMES[floor(R()*NAMES.length)],kind:k});total+=a.d+b.d;at=b.p}
   openLevel=keep;const L={jobs,start,time:Math.ceil((total/min(14,7.6+n*.4)+rides*7+6)/5)*5};plans.set(n,L);return L}
 function setAreas(n){openLevel=n;for(const g of gates)g.visible=g.lv>n;drawBase()}
-const key={},btn={},pad={x:0,gas:false,back:false,side:false};
+const key={},pad={x:0,gas:false,back:false,side:false};
 // The auto never drives itself: with neither Go nor Back held it brakes and stays parked.
-// On phones Drift, or the pad held straight left or right, keeps the power on, but only once the auto is already rolling.
+// On phones the pad held straight left or right keeps the power on, but only once the auto is already rolling.
 const input=()=>({steer:clamp((key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0)+pad.x,-1,1),
-  gas:key.ArrowUp||key.KeyW||pad.gas||((btn.tDrift||pad.side)&&!pad.back&&car.vf>3.5)?1:0,back:key.ArrowDown||key.KeyS||pad.back?1:0,drift:!!(key.Space||btn.tDrift)});
+  gas:key.ArrowUp||key.KeyW||pad.gas||(pad.side&&car.vf>3.5)?1:0,back:key.ArrowDown||key.KeyS||pad.back?1:0,drift:!!key.Space});
 const job=()=>game.jobs[game.j],stop=()=>game.aboard?job().to:job().from;
 function place(set,k,p){guests[set].forEach((g,i)=>{g.visible=i===k&&!!p;if(g.visible){g.setMatrixAt(0,mtx(p.px,.2,p.pz,p.yaw,1.05));g.instanceMatrix.needsUpdate=true}})}
 function reset(level=game.level){if(save.last!==level){save.last=level;store()}setAreas(level);const L=plan(level);Object.assign(car,{x:L.start.x,z:L.start.z,h:L.start.h,vx:0,vz:0,w:0,grip:7,speed:0,slip:0,steer:0,roll:0,lift:0,pitch:0,lean:0,shake:0});

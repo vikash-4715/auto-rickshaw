@@ -23,8 +23,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #tools button{height:44px;min-width:44px;padding:0 14px;border-radius:10px;box-shadow:0 6px 24px #0008}
 #tools button:not(#restart){background:#10261ee0;color:#fff}
 
-#tools svg{width:22px;height:22px;fill:currentColor;vertical-align:middle}#tools span{margin-left:7px;vertical-align:middle}#music .no{display:none}#music.off .no{display:inline}#music.off{color:#ffb9a8!important}
-.narrow #tools span{display:none}
+#tools svg{width:22px;height:22px;fill:currentColor;vertical-align:middle}#tools span{margin-left:7px;vertical-align:middle}#full .out,.full #full .in{display:none}.full #full .out{display:inline}#music .no{display:none}#music.off .no{display:inline}#music.off{color:#ffb9a8!important}
+.mid #tools span{display:none}
+.mid #tools button{padding:0 10px}
+.narrow #full{position:fixed;top:calc(12px + var(--t));right:calc(12px + var(--r))}
 
 #job{position:fixed;top:calc(92px + var(--t));left:calc(12px + var(--l));max-width:min(360px,calc(calc(100*var(--vw,1vw)) - 24px));padding:8px 13px;border-radius:9px;background:#10261ee6;font-size:17px;line-height:1.25;box-shadow:0 6px 24px #0008}
 #job b{color:var(--yellow)}#job.drop b{color:#ff9d5c}#job small{display:block;font-size:14px;color:#cfe0d8}
@@ -46,14 +48,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:calc(90*var(--vw,1vw))}
 #toast.show{opacity:1}
 
-#touch{position:fixed;inset:auto 0 0 0;padding:0 calc(16px + var(--r)) calc(20px + var(--b)) calc(16px + var(--l));display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#touch{position:fixed;inset:auto 0 0 0;padding:0 calc(16px + var(--r)) calc(20px + var(--b)) calc(16px + var(--l));display:none;justify-content:flex-end;align-items:flex-end;pointer-events:none}
 .touch.riding #touch{display:flex}.touch #toast{bottom:calc(196px + var(--b))}
 #touch>*{pointer-events:auto;touch-action:none;border-radius:50%}
+.lefty #touch{justify-content:flex-start}
 #pad{position:relative;width:158px;height:158px;background:#10261eb0;border:2px solid #ffffff70}
 #pad svg{position:absolute;inset:0;width:100%;height:100%;fill:#ffffffb0}#pad .on{fill:var(--yellow)}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:#1fa463;border:2px solid #fff;box-shadow:0 4px 14px #0008;pointer-events:none}
-#tDrift{width:92px;height:92px;margin-bottom:14px;background:#ffc21ce0;border:2px solid #fff;font-size:19px}
-#tDrift.down{transform:scale(.93);background:#fff}
 
 #panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
   padding:24px calc(calc(6*var(--vw,1vw)) + var(--r)) calc(calc(7*var(--vh,1vh)) + var(--b)) calc(calc(6*var(--vw,1vw)) + var(--l));background:linear-gradient(0deg,#050a18e6,#050a1800 62%)}
@@ -67,7 +68,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .narrow #meter svg{height:22px}
 .narrow #meter div:not(:first-child) svg{height:17px;margin-top:5px}
 .narrow #tools{top:calc(78px + var(--t));left:calc(12px + var(--l))}
-.narrow #tools button{padding:0 14px}
 .narrow #slide{font-size:36px}
 .narrow #job{top:calc(130px + var(--t))}
 .narrow #map{top:calc(196px + var(--t));width:100px;height:100px}
@@ -87,6 +87,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .short #panel p{margin:6px 0 10px;font-size:16px}
 .short #panel .keys{margin-top:8px}
 
+/* small phone held sideways: the ride line moves beside the meter */
+.narrow.short #job{top:calc(12px + var(--t));left:calc(222px + var(--l));max-width:calc(100*var(--vw,1vw) - 290px);font-size:15px}
 
 /* the page turned a quarter on a phone: the notch moves to another side, and scrolling runs along the other axis */
 .turned{position:fixed;top:0;left:0;transform-origin:0 0;--t:env(safe-area-inset-right,0px);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--b:env(safe-area-inset-left,0px)}

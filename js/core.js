@@ -13,7 +13,8 @@ let seed=7;const rnd=(a=1,b)=>{seed=(seed*16807)%2147483647;const r=(seed-1)/214
 const pick=a=>a[floor(rnd(a.length))];
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h);
 document.body.classList.toggle('touch',PHONE);
-$('pKeys').textContent=PHONE?'Use the round pad: up to go, down to go back, left and right to steer. Let go to brake. Hold Drift in a corner to slide and earn tips.':'Up goes ahead, Down reverses, let go to brake. Left and Right steer, Space drifts for tips, R restarts, P opens the wallet, H sounds the horn, B turns music on or off.';
+if(PHONE)$('pText').textContent='Pick up passengers, drop them before the clock runs out, and bank the fare.'; // no drifting on phones
+$('pKeys').textContent=PHONE?'Use the round pad: up to go, down to go back, left and right to steer. Let go to brake.':'Up goes ahead, Down reverses, let go to brake. Left and Right steer, Space drifts for tips, R restarts, P opens the wallet, H sounds the horn, B turns music on or off, F goes full screen.';
 
 /* World plan (metres). The Old Bazaar is a round plaza of radius 36 with the tower in the middle, four streets
    18 wide, and a square ring road between 84 and 102. Other areas are rectangles of road with solid blocks inside.

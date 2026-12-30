@@ -54,7 +54,7 @@ let last=0;function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;
 
 BOOT.late=()=>{if(synced)return;const got=readSave();save=joinSave(got,save);synced=true;store();dress();sfx.on=!save.mute;music.on=!save.quiet;$('sound').textContent=sfx.on?'All sound on':'All sound off';sfx.apply();resize();if(!game.on&&!$('go').disabled){game.level=save.last;showLevel()}};if(BOOT.loaded)BOOT.late();
 setAreas(save.last);store();dress();resize();resetCrates();
-window.bazaar={car,game,fx,sdf,setAreas,plan,nav,PLACES,stop,encode,decode,get save(){return save},key,btn,pad,view,music,update,render,renderer,setFx,scene,camera,frame(n=1,dt=1/60){for(let i=0;i<n;i++)update(dt);render(dt)}}; // handy for testing from the console
+window.bazaar={car,game,fx,sdf,setAreas,plan,nav,PLACES,stop,encode,decode,get save(){return save},key,pad,view,music,update,render,renderer,setFx,scene,camera,frame(n=1,dt=1/60){for(let i=0;i<n;i++)update(dt);render(dt)}}; // handy for testing from the console
 (async()=>{ // warm up the shaders, then hand over to the player
   update(1/60);await renderer.compileAsync(scene,camera);render(1/60);
   $('go').disabled=false;game.level=save.last;showLevel();requestAnimationFrame(t=>{last=t;loop(t+.01)});

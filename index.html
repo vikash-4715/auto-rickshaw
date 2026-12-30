@@ -20,6 +20,7 @@
   <button id="restart" title="Restart this level (R)" hidden>Restart</button>
   <button id="music" title="Background music on or off (B)" aria-label="Background music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v11.3A3.6 3.6 0 1 0 11 17.500V8.200l8-1.800v5.900A3.600 3.600 0 1 0 21 15.500V1z"/><path class="no" d="M2.500 3.900L3.900 2.500 21.500 20.100 20.100 21.500z"/></svg><span>Music on</span></button>
   <button id="turn" title="Turn the screen between portrait and landscape" aria-label="Rotate screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 2h6A1.500 1.500 0 0 1 15 3.500V8h-2V4H8v14h3v2H7.500A1.500 1.500 0 0 1 6 18.500v-15A1.500 1.500 0 0 1 7.500 2zM12 11h8.500a1.500 1.500 0 0 1 1.500 1.500v7a1.500 1.500 0 0 1-1.500 1.500H12zM17 2a5 5 0 0 1 5 5h1.500L21 9.800 18.500 7H20a3 3 0 0 0-3-3z"/></svg><span>Rotate</span></button>
+  <button id="full" title="Full screen (F)" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="in" d="M3 3h7v2.500H5.500V10H3zM14 3h7v7h-2.500V5.500H14zM3 14h2.500v4.500H10V21H3zM18.500 14H21v7h-7v-2.500h4.500z"/><path class="out" d="M7.500 3H10v7H3V7.500h4.500zM14 3h2.500v4.500H21V10h-7zM3 14h7v7H7.500v-4.500H3zM14 14h7v2.500h-4.500V21H14z"/></svg></button>
 </div>
 <div id="job" hidden role="status"></div>
 <canvas id="map" width="236" height="236" hidden aria-label="Map with your route"></canvas>
@@ -27,7 +28,6 @@
 <div id="toast" role="status"></div>
 <div id="touch">
   <div id="pad" role="group" aria-label="Drive: push up to go, down to go back, left and right to steer"><svg viewBox="0 0 100 100" aria-hidden="true"><path id="aUp" d="M50 7l10 13H40z"/><path id="aDown" d="M50 93l10-13H40z"/><path id="aLeft" d="M7 50l13-10v20z"/><path id="aRight" d="M93 50L80 40v20z"/></svg><i id="knob"></i></div>
-  <button id="tDrift">Drift</button>
 </div>
 <div id="panel">
   <h1 id="pTitle">Bazaar Drift</h1>
@@ -41,7 +41,7 @@
   <p id="sheetText"></p>
   <h3>Garage</h3><div id="shop"></div>
   <h3>Paint</h3><div id="paints"></div>
-  <h3>Settings</h3><div class="row"><button id="fx" title="Choose effects quality">Effects: auto</button><button id="sound" title="All sound on or off (M)">All sound on</button></div>
+  <h3>Settings</h3><div class="row"><button id="fx" title="Choose effects quality">Effects: auto</button><button id="sound" title="All sound on or off (M)">All sound on</button><button id="side" title="Which side of the screen the control pad sits on" hidden>Control pad: right</button></div>
   <h3>Play on another device</h3>
   <p>Your level and wallet save by themselves in this browser. To carry it elsewhere, copy your save code here and load it there.</p>
   <div class="row"><input id="code" aria-label="Save code" placeholder="Paste a save code" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="copy">Copy my code</button><button id="load">Load code</button></div>
